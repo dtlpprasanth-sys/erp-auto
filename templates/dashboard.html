@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h1 class="sidebar-header">ERP Automation</h1>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link nav-view-btn active" href="#" data-view="dashboard-view"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link nav-view-btn" href="#" data-view="list-view" data-doc-type="invoices"><i class="bi bi-file-earmark-text"></i> Invoices</a></li>
+                <li class="nav-item"><a class="nav-link nav-view-btn" href="#" data-view="list-view" data-doc-type="purchase_orders"><i class="bi bi-cart"></i> Purchase Orders</a></li>
+                <li class="nav-item"><a class="nav-link nav-view-btn" href="#" data-view="list-view" data-doc-type="quotations"><i class="bi bi-chat-left-quote"></i> Quotations</a></li>
+                <li class="nav-item"><a class="nav-link nav-view-btn" href="#" data-view="list-view" data-doc-type="rfqs"><i class="bi bi-patch-question"></i> RFQs</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2 id="main-header-title">Dashboard</h2>
+                <!-- THIS IS THE LINE TO CHECK - IT MUST HAVE THE ID -->
+                <button class="btn btn-primary" id="fetch-emails-btn"><i class="bi bi-arrow-clockwise"></i> Fetch Emails</button>
+            </header>
+
+            <!-- View Container 1: The Upgraded Dashboard -->
+            <div id="dashboard-view">
+                <section class="kpi-cards">
+                    <div class="card kpi-card">
+                        <div class="kpi-icon-wrapper"><i class="bi bi-file-earmark-text"></i></div>
+                        <div><p>Total Invoices</p><h3 id="kpi-total-invoices">--</h3></div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon-wrapper green"><i class="bi bi-cash-stack"></i></div>
+                        <div><p>Total Amount</p><h3 id="kpi-total-amount">--</h3></div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon-wrapper orange"><i class="bi bi-hourglass-split"></i></div>
+                        <div><p>Pending Amount</p><h3 id="kpi-pending-amount">--</h3></div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon-wrapper red"><i class="bi bi-exclamation-triangle"></i></div>
+                        <div><p>Overdue</p><h3 id="kpi-overdue">--</h3></div>
+                    </div>
+                </section>
+                <section class="card aging-report">
+                    <h4 class="card-header bg-transparent">Aging Report</h4>
+                    <div class="card-body" id="aging-report-container"></div>
+                </section>
+                <section class="charts-section">
+                    <div class="card chart-card"><h4>Monthly Payables Trend</h4><canvas id="payables-chart"></canvas></div>
+                    <div class="card chart-card"><h4>Monthly Receivables (Sample)</h4><canvas id="receivables-chart"></canvas></div>
+                </section>
+            </div>
+
+            <!-- View Container 2: The Document List -->
+            <div id="list-view" class="card" style="display: none;">
+    <!-- NEW: Filter Header -->
+    <div class="card-header bg-transparent d-flex gap-3 align-items-center">
+        <input type="search" id="list-view-search" class="form-control" placeholder="Search by number or company...">
+        <select id="list-view-status-filter" class="form-select w-auto">
+            <option value="">All Statuses</option>
+            <option value="Awaiting Payment">Awaiting Payment</option>
+            <option value="Paid">Paid</option>
+            <!-- Add other statuses as needed -->
+        </select>
+    </div>
+    <div class="card-body" id="list-view-container">
+        <!-- Table will be injected here -->
+    </div>
+</div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="details-modal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="details-modal-title">Document Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" id="details-modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

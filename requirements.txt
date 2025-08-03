@@ -1,0 +1,22 @@
+# --- Web Framework ---
+fastapi
+uvicorn[standard]
+jinja2
+
+# --- Environment Variables ---
+python-dotenv
+
+# --- Google Generative AI ---
+google-generativeai
+
+# --- MongoDB ---
+pymongo
+
+# --- OCR and File Parsing ---
+pytesseract
+pdf2image
+Pillow
+PyPDF2
+
+# --- Email Processing ---
+# imaplib is a standard library, no need to list it

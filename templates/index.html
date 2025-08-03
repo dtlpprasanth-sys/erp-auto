@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ERP Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="container py-4">
+  <div class="main-content">
+    <h1>📨 ERP Email Dashboard</h1>
+    <p>Automatically extracts and classifies ERP documents from your emails.</p>
+    <button id="fetch-btn" class="btn btn-primary my-3" onclick="triggerFetch()">🔄 Fetch New Emails</button>
+    <div id="loading-indicator" style="display: none;">Processing...</div>
+
+    <div class="dashboard-content">
+      <div class="email-list-section">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#invoices">Invoices</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#purchase_orders">Purchase Orders</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#quotations">Quotations</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#rfqs">RFQs</a></li>
+        </ul>
+
+        <div class="tab-content mt-3 email-table-container">
+          <div class="tab-pane fade show active" id="invoices"></div>
+          <div class="tab-pane fade" id="purchase_orders"></div>
+          <div class="tab-pane fade" id="quotations"></div>
+          <div class="tab-pane fade" id="rfqs"></div>
+        </div>
+      </div>
+
+      <div class="erp-details-section">
+        <h3>Document Details</h3>
+        <div id="details-panel">
+          <p class="text-muted">Select an item from the table to see its details here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const endpoints = {
+      invoices: "/documents/invoices",
+      purchase_orders: "/documents/purchase_orders",
+      quotations: "/documents/quotations",
+      rfqs: "/documents/rfqs"
+    };
+
+    const detailsPanel = document.getElementById("details-panel");
+    const loadingIndicator = document.getElementById("loading-indicator");
+    const fetchBtn = document.getElementById("fetch-btn");
+    
+    // --- FIX: A much more powerful renderDetails function ---
+    function renderDetails(data) {
+        detailsPanel.innerHTML = ''; // Clear previous details
+
+        // Function to format keys from camelCase/snake_case to Title Case
+        const formatKey = (key) => key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        // Recursive function to build the HTML for details
+        function buildHtml(obj, container) {
+            for (const key in obj) {
+                // Skip keys we don't want to display directly
+                if (key === '_id' || key === 'raw_text') continue;
+
+                const value = obj[key];
+                const card = document.createElement('div');
+                card.className = 'card mb-3';
+                
+                const cardHeader = document.createElement('div');
+                cardHeader.className = 'card-header';
+                cardHeader.innerText = formatKey(key);
+                card.appendChild(cardHeader);
+
+                const cardBody = document.createElement('div');
+                cardBody.className = 'card-body';
+
+                if (Array.isArray(value)) { // Handle arrays (like items)
+                    const table = document.createElement('table');
+                    table.className = 'table table-sm table-bordered';
+                    const thead = document.createElement('thead');
+                    const tbody = document.createElement('tbody');
+                    
+                    if (value.length > 0) {
+                        const headers = Object.keys(value[0]);
+                        const tr = document.createElement('tr');
+                        headers.forEach(h => {
+                            const th = document.createElement('th');
+                            th.innerText = formatKey(h);
+                            tr.appendChild(th);
+                        });
+                        thead.appendChild(tr);
+
+                        value.forEach(item => {
+                            const itemTr = document.createElement('tr');
+                            headers.forEach(h => {
+                                const td = document.createElement('td');
+                                td.innerText = item[h] || 'N/A';
+                                itemTr.appendChild(td);
+                            });
+                            tbody.appendChild(itemTr);
+                        });
+                    }
+                    table.appendChild(thead);
+                    table.appendChild(tbody);
+                    cardBody.appendChild(table);
+
+                } else if (typeof value === 'object' && value !== null) { // Handle nested objects
+                    buildHtml(value, cardBody); // Recurse
+                } else { // Handle simple key-value pairs
+                    cardBody.innerText = value || 'N/A';
+                }
+                card.appendChild(cardBody);
+                container.appendChild(card);
+            }
+        }
+        
+        buildHtml(data, detailsPanel);
+    }
+
+    async function fetchAndRender(tabId, endpoint) {
+        const container = document.getElementById(tabId);
+        container.innerHTML = "<p>⏳ Loading...</p>";
+        try {
+            const res = await fetch(endpoint);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail);
+
+            if (data.length === 0) {
+                container.innerHTML = "<p>✅ No documents found.</p>";
+                return;
+            }
+            
+            // Updated table to show more relevant top-level info
+            container.innerHTML = `
+                <table class="table table-hover">
+                    <thead><tr><th>Type</th><th>Number</th><th>From</th><th>Subject</th></tr></thead>
+                    <tbody>
+                    ${data.map(d => `
+                        <tr onclick='renderDetails(${JSON.stringify(d)})'>
+                        <td>${d.document_type || "N/A"}</td>
+                        <td>${d.invoice_number || d.po_number || d.quotation_number || d.rfq_number || "N/A"}</td>
+                        <td>${d.source_metadata?.email_from || "N/A"}</td>
+                        <td>${d.source_metadata?.email_subject || "N/A"}</td>
+                        </tr>`).join("")}
+                    </tbody>
+                </table>`;
+        } catch (error) {
+            container.innerHTML = `<p class="text-danger">❌ Failed to fetch data: ${error.message}</p>`;
+        }
+    }
+
+    function triggerFetch() {
+        loadingIndicator.style.display = 'block';
+        fetchBtn.disabled = true;
+        fetch("/fetch-emails")
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                Object.entries(endpoints).forEach(([id, endpoint]) => fetchAndRender(id, endpoint));
+            })
+            .catch(err => alert("An error occurred while fetching emails."))
+            .finally(() => {
+                loadingIndicator.style.display = 'none';
+                fetchBtn.disabled = false;
+            });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        Object.entries(endpoints).forEach(([id, endpoint]) => fetchAndRender(id, endpoint));
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
