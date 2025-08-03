@@ -1,0 +1,25 @@
+# Dependencies
+/node_modules
+/bower_components
+
+# Build and distribution folders
+/build
+/dist
+/public
+
+# Log files
+*.log
+npm-debug.log*
+
+# Local editor and OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
