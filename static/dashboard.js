@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let payablesChartInstance = null; // To hold the chart object
 
     // --- 2. HELPER FUNCTIONS ---
-    const formatCurrency = (val) => val ? '$' + val.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : '$0.00';
+    const formatCurrency = (val) => val ? '₹' + val.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) : '₹0.00';
     const formatDate = (dateString) => dateString ? new Date(dateString).toLocaleDateString() : 'N/A';
     
     function showView(viewId) {
@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 } else if (typeof value === 'object' && value !== null) {
                     html += `<div class="card mt-1"><div class="card-body p-2">${buildHtml(value)}</div></div>`;
                 } else {
-                    html += `<span>${value || 'N/A'}</span>`;
+                    html += `<span>₹{value || 'N/A'}</span>`;
                 }
                 html += '</div>';
             }
